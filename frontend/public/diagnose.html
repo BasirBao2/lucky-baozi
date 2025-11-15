@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky DoneHub 诊断工具</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    
+    .section {
+      margin-bottom: 25px;
+      padding: 15px;
+      border-left: 4px solid #409EFF;
+      background: #f5f7fa;
+      border-radius: 4px;
+    }
+    
+    .section h2 {
+      font-size: 1.2rem;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .result {
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 4px;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+    
+    .pass {
+      background: #f0f9ff;
+      border-left: 4px solid #67C23A;
+      color: #67C23A;
+    }
+    
+    .fail {
+      background: #fef0f0;
+      border-left: 4px solid #F56C6C;
+      color: #F56C6C;
+    }
+    
+    .warn {
+      background: #fdf6ec;
+      border-left: 4px solid #E6A23C;
+      color: #E6A23C;
+    }
+    
+    .info {
+      background: #f4f4f5;
+      border-left: 4px solid #909399;
+      color: #606266;
+      font-size: 0.9rem;
+    }
+    
+    button {
+      background: #409EFF;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    
+    button:hover {
+      background: #66b1ff;
+    }
+    
+    button:disabled {
+      background: #c0c4cc;
+      cursor: not-allowed;
+    }
+    
+    .loading {
+      color: #909399;
+      font-style: italic;
+    }
+    
+    pre {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    
+    .actions {
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Lucky DoneHub 诊断工具</h1>
+    <p class="subtitle">检查前端配置和后端连接状态</p>
+    
+    <div id="results"></div>
+    
+    <div class="actions">
+      <button onclick="runDiagnose()">重新诊断</button>
+      <button onclick="clearData()">清除本地数据</button>
+      <button onclick="window.location.href='/'">返回首页</button>
+    </div>
+  </div>
+  
+  <script>
+    const results = document.getElementById('results');
+    
+    function addResult(section, text, type = 'info') {
+      const sectionEl = document.getElementById(section) || createSection(section);
+      const resultEl = document.createElement('div');
+      resultEl.className = `result ${type}`;
+      resultEl.innerHTML = text;
+      sectionEl.appendChild(resultEl);
+    }
+    
+    function createSection(id) {
+      const section = document.createElement('div');
+      section.id = id;
+      section.className = 'section';
+      
+      const title = document.createElement('h2');
+      const titles = {
+        'localStorage': '📦 本地存储',
+        'backend': '🖥️ 后端连接',
+        'api': '🔌 API 测试',
+        'config': '⚙️ 配置信息'
+      };
+      title.textContent = titles[id] || id;
+      section.appendChild(title);
+      
+      results.appendChild(section);
+      return section;
+    }
+    
+    async function runDiagnose() {
+      results.innerHTML = '<div class="loading">正在诊断...</div>';
+      
+      // 1. 检查 localStorage
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+      
+      addResult('localStorage', 
+        token ? `✓ Token 已设置 (长度: ${token.length} 字符)` : '✗ Token 未设置，需要登录',
+        token ? 'pass' : 'fail'
+      );
+      
+      if (user) {
+        try {
+          const userData = JSON.parse(user);
+          addResult('localStorage', 
+            `✓ 用户: ${userData.username} (ID: ${userData.id}, LinuxDo ID: ${userData.linuxdo_id})`,
+            'pass'
+          );
+        } catch (e) {
+          addResult('localStorage', '✗ 用户数据解析失败', 'fail');
+        }
+      } else {
+        addResult('localStorage', '✗ 用户信息未设置', 'fail');
+      }
+      
+      // 2. 测试后端连接
+      try {
+        const healthRes = await fetch('http://localhost:8000/health');
+        
+        if (healthRes.ok) {
+          const healthData = await healthRes.json();
+          addResult('backend', 
+            `✓ 后端运行正常 (状态: ${healthData.status})`,
+            'pass'
+          );
+          
+          // 测试根路径
+          const rootRes = await fetch('http://localhost:8000/');
+          const rootData = await rootRes.json();
+          addResult('backend', 
+            `✓ 应用: ${rootData.app} v${rootData.version}`,
+            'pass'
+          );
+        } else {
+          addResult('backend', 
+            `✗ 后端响应异常 (状态码: ${healthRes.status})`,
+            'fail'
+          );
+        }
+      } catch (e) {
+        addResult('backend', 
+          `✗ 无法连接后端: ${e.message}`,
+          'fail'
+        );
+        addResult('backend', 
+          '请确保后端运行在 http://localhost:8000',
+          'warn'
+        );
+      }
+      
+      // 3. 测试 API（需要 token）
+      if (token) {
+        try {
+          // 测试当前用户 API
+          const meRes = await fetch('http://localhost:8000/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            addResult('api', 
+              `✓ 认证有效，当前用户: ${meData.username}`,
+              'pass'
+            );
+          } else {
+            addResult('api', 
+              `✗ Token 无效 (状态码: ${meRes.status})`,
+              'fail'
+            );
+            addResult('api', '建议重新登录', 'warn');
+          }
+          
+          // 测试 Dashboard API
+          const dashRes = await fetch('http://localhost:8000/api/leaderboard/dashboard', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          
+          if (dashRes.ok) {
+            const dashData = await dashRes.json();
+            addResult('api', 
+              `✓ Dashboard API 正常`,
+              'pass'
+            );
+            
+            addResult('config', 
+              `💰 余额: ${dashData.balance.toFixed(2)} $`,
+              dashData.balance > 0 ? 'pass' : 'warn'
+            );
+            
+            addResult('config', 
+              `✓ 今日${dashData.sign.today_signed ? '已' : '未'}签到`,
+              dashData.sign.today_signed ? 'info' : 'warn'
+            );
+            
+            addResult('config', 
+              `🎡 剩余抽奖次数: ${dashData.lottery.remaining_attempts}`,
+              dashData.lottery.remaining_attempts > 0 ? 'pass' : 'warn'
+            );
+            
+            addResult('config', 
+              `📊 签到历史: ${dashData.sign.history.length} 条`,
+              'info'
+            );
+            
+            addResult('config', 
+              `🎲 抽奖历史: ${dashData.lottery.history.length} 条`,
+              'info'
+            );
+            
+            if (dashData.balance === 0) {
+              addResult('config', 
+                '⚠️ 余额为 0，可能原因：<br>' +
+                '1. DoneHub API 未配置或配置错误<br>' +
+                '2. 用户在 DoneHub 中不存在<br>' +
+                '3. 用户在 DoneHub 中余额确实为 0',
+                'warn'
+              );
+            }
+            
+          } else {
+            addResult('api', 
+              `✗ Dashboard API 失败 (状态码: ${dashRes.status})`,
+              'fail'
+            );
+            
+            try {
+              const errorText = await dashRes.text();
+              addResult('api', `错误详情: ${errorText}`, 'fail');
+            } catch (e) {
+              // 忽略
+            }
+          }
+          
+        } catch (e) {
+          addResult('api', 
+            `✗ API 请求异常: ${e.message}`,
+            'fail'
+          );
+        }
+      } else {
+        addResult('api', '⚠️ 未登录，跳过 API 测试', 'warn');
+      }
+      
+      // 添加建议
+      const section = createSection('suggestions');
+      section.innerHTML = '<h2>💡 建议操作</h2>';
+      
+      if (!token) {
+        addResult('suggestions', 
+          '1. 请先登录: <a href="/">点击返回首页并登录</a>',
+          'warn'
+        );
+      } else {
+        addResult('suggestions', 
+          '✓ 所有检查已完成，如有问题请查看上方详情',
+          'pass'
+        );
+      }
+    }
+    
+    function clearData() {
+      if (confirm('确定要清除本地数据吗？清除后需要重新登录。')) {
+        localStorage.clear();
+        alert('本地数据已清除');
+        location.reload();
+      }
+    }
+    
+    // 页面加载时自动运行
+    runDiagnose();
+  </script>
+</body>
+</html>

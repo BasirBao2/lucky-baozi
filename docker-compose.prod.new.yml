@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lucky-donehub-backend
+    restart: always
+    ports:
+      - '8685:8000'
+    env_file:
+      - .env.production.new
+    environment:
+      # 应用配置
+      APP_NAME: '包子公益'
+      APP_VERSION: '2.0.0'
+      DEBUG: 'False'
+
+      # JWT 配置
+      JWT_ALGORITHM: HS256
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: 10080
+
+      # CORS 配置（允许所有来源，生产环境建议限制）
+      CORS_ORIGINS: '["*"]'
+    networks:
+      - lucky-network
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:8000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # 前端服务
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lucky-donehub-frontend
+    restart: always
+    ports:
+      - '8686:80'
+    depends_on:
+      - backend
+    networks:
+      - lucky-network
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:80']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  lucky-network:
+    driver: bridge

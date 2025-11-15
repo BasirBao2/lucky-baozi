@@ -1,0 +1,90 @@
+/* 全局自适应基础样式与工具类（移动优先）
+   - 断点、排版、容器、网格、通用工具
+   - 与 Element Plus、业务样式共存，不做强覆盖
+*/
+
+@use './_breakpoints' as *;
+@use 'sass:map';
+
+/* CSS 变量：排版与间距 */
+:root {
+  --app-font-size: clamp(14px, 1.6vw, 16px);
+  --app-radius: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --container-padding: max(16px, env(safe-area-inset-left));
+}
+
+html { font-size: 16px; }
+body { font-size: var(--app-font-size); }
+
+/* 统一容器 */
+.container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+  @include mq(sm) { max-width: map.get($container-widths, sm); }
+  @include mq(md) { max-width: map.get($container-widths, md); }
+  @include mq(lg) { max-width: map.get($container-widths, lg); }
+  @include mq(xl) { max-width: map.get($container-widths, xl); }
+  @include mq(xxl){ max-width: map.get($container-widths, xxl);} 
+}
+
+.container-narrow { max-width: 960px; margin-inline: auto; padding-inline: var(--container-padding); }
+
+/* 自适应网格（简化工具） */
+.grid { display: grid; gap: var(--space-4); }
+.grid.auto { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.grid.two  { grid-template-columns: 1fr 1fr; }
+.grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+.grid.four { grid-template-columns: repeat(4, 1fr); }
+
+@include mq(md, down) { .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; } }
+
+/* 栅格断点工具（在模板中快速应用） */
+.stack-sm { display: grid; grid-template-columns: 1fr; }
+@include mq(md) { .stack-sm { grid-template-columns: repeat(2, 1fr); } }
+
+/* 响应式显示/隐藏 */
+.hide-sm { display: none !important; }
+@include mq(md) { .hide-sm { display: unset !important; } }
+
+.show-sm { display: unset !important; }
+@include mq(md) { .show-sm { display: none !important; } }
+
+/* 图片、媒体自适应 */
+img, video { max-width: 100%; height: auto; }
+
+/* 表格容器：小屏横向滚动 */
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-responsive table { min-width: 720px; }
+
+/* 表单在小屏顶部对齐标签 */
+.form-compact { --el-form-label-font-size: 12px; }
+
+/* 卡片内边距自适应 */
+.card-responsive { padding: var(--space-6); border-radius: var(--app-radius); }
+@include mq(md, down) { .card-responsive { padding: var(--space-4); } }
+
+/* 按钮换行与填满 */
+.btn-group-wrap { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.btn-full-sm { width: 100%; }
+@include mq(md) { .btn-full-sm { width: auto; } }
+
+/* 通用宽度工具 */
+.w-100 { width: 100% !important; }
+.w-auto { width: auto !important; }
+.w-full-sm { width: 100% !important; }
+@include mq(md) { .w-full-sm { width: auto !important; } }
+
+/* 典型两栏头部区域（标题+操作） */
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+@include mq(md, down) { .header-row { flex-direction: column; align-items: flex-start; } }
+
+/* 工具：文本截断 */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

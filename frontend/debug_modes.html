@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>模式卡片调试</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #1a1a1a; color: #fff; }
+    .debug-item { margin: 10px 0; padding: 10px; background: #2a2a2a; border-radius: 5px; }
+    .error { color: #ff6b6b; }
+    .success { color: #51cf66; }
+    .warning { color: #ffd43b; }
+  </style>
+</head>
+<body>
+  <h1>🔍 幸运密码 - 模式卡片调试</h1>
+  <div id="results"></div>
+  
+  <script>
+    const results = document.getElementById('results');
+    
+    function addResult(message, type = 'info') {
+      const div = document.createElement('div');
+      div.className = `debug-item ${type}`;
+      div.textContent = message;
+      results.appendChild(div);
+    }
+    
+    // 等待页面加载
+    setTimeout(() => {
+      addResult('开始检查...', 'warning');
+      
+      // 检查1: mode-card元素
+      const modeCard = document.querySelector('.mode-card');
+      if (modeCard) {
+        addResult('✅ 找到.mode-card元素', 'success');
+        const styles = window.getComputedStyle(modeCard);
+        addResult(`   display: ${styles.display}`, 'info');
+        addResult(`   height: ${styles.height}`, 'info');
+      } else {
+        addResult('❌ 未找到.mode-card元素', 'error');
+      }
+      
+      // 检查2: radio-group
+      const radioGroup = document.querySelector('.el-radio-group');
+      if (radioGroup) {
+        addResult('✅ 找到.el-radio-group元素', 'success');
+        const styles = window.getComputedStyle(radioGroup);
+        addResult(`   display: ${styles.display}`, 'info');
+      } else {
+        addResult('❌ 未找到.el-radio-group元素', 'error');
+      }
+      
+      // 检查3: radio-button数量
+      const radioButtons = document.querySelectorAll('.el-radio-button');
+      addResult(`📊 找到 ${radioButtons.length} 个.el-radio-button元素`, radioButtons.length > 0 ? 'success' : 'error');
+      
+      // 检查4: mode-option数量
+      const modeOptions = document.querySelectorAll('.mode-option');
+      addResult(`📊 找到 ${modeOptions.length} 个.mode-option元素`, modeOptions.length > 0 ? 'success' : 'error');
+      
+      // 检查5: 控制台错误
+      addResult('⚠️  请打开浏览器Console查看是否有JavaScript错误', 'warning');
+      
+      // 检查6: Vue实例
+      const app = document.querySelector('#app');
+      if (app && app.__vue__) {
+        addResult('✅ Vue实例存在', 'success');
+      } else {
+        addResult('⚠️  Vue实例检查(可能正常,这只是简单检查)', 'warning');
+      }
+      
+    }, 2000);
+  </script>
+  
+  <h2>📋 手动检查清单:</h2>
+  <ol>
+    <li>打开幸运密码投注页面</li>
+    <li>按F12打开开发者工具</li>
+    <li>在Console标签执行: <code>console.log(document.querySelector('.mode-card'))</code></li>
+    <li>在Elements标签搜索"mode-card"查看HTML结构</li>
+    <li>检查Network标签,确认API请求成功返回modes数据</li>
+  </ol>
+</body>
+</html>

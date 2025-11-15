@@ -1,0 +1,51 @@
+// 全局断点配置与 SCSS 工具（移动优先）
+// 统一在全项目使用，避免各处写死 px
+@use "sass:map";
+@use "sass:list";
+
+// 断点定义（可按需调整）
+$breakpoints: (
+  xs: 0,      // 默认：<480
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  xxl: 1536px
+);
+
+// 断点工具：@include mq(md) { ... }
+@mixin mq($point, $direction: up) {
+  $value: map.get($breakpoints, $point);
+  @if $value == null {
+    @warn "未找到断点 '#{$point}'，请在 $breakpoints 中定义";
+  }
+
+  @if $direction == up {
+    @media (min-width: $value) { @content; }
+  } @else if $direction == down {
+    // 对于 xs，down 等于无上限，通常不需要
+    @if $value == 0 { @content; } @else { @media (max-width: ($value - 0.02px)) { @content; } }
+  } @else if $direction == only {
+    // 区间：当前断点到下一个断点-0.02
+    $keys: map.keys($breakpoints);
+    $index: index($keys, $point);
+    $next: null;
+    @if $index != null and $index < length($keys) {
+      $next: map.get($breakpoints, list.nth($keys, $index + 1));
+    }
+    @if $next == null {
+      @media (min-width: $value) { @content; }
+    } @else {
+      @media (min-width: $value) and (max-width: ($next - 0.02px)) { @content; }
+    }
+  }
+}
+
+// 容器宽度（与常见设计一致）
+$container-widths: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  xxl: 1536px
+);

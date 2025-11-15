@@ -1,0 +1,90 @@
+<!-- 找到这段代码并删除它 (大约在310行) -->
+    <!-- 玩法规则 -->
+    <el-card class="section-card rules-card" shadow="never">
+      <h3>📘 玩法规则</h3>
+      <ul class="rules-list">
+        <li>密码由数字、字母和符号组成：不同模式位数不同，需严格按模式限制选择。</li>
+        <li>中奖判定：顺序完全一致为"终极/特/一等"，部分匹配按匹配位数与位置加成计算。</li>
+        <li>符号奖与组合奖：若选中与开奖结果相同的符号，可获得符号奖励；地狱模式支持特殊组合额外加成。</li>
+        <li>道具效果：
+          - 福禄符：在仅差1位时提升命中概率；
+          - 加倍卡：奖金×2；
+          - 复活券：未中返还50%；
+          - 时光倒流卡：未中返还70%（本次投注前勾选生效）。
+        </li>
+        <li>段位特权：享受费用折扣与"幸运加成"。幸运加成为在仅差1位时的额外命中概率提升，与福禄符叠加生效。</li>
+        <li>奖池分配：每期投注计入奖池，开奖后自动结算，未派发部分滚入下一期或累积池（视模式而定）。</li>
+      </ul>
+      <div class="rules-tips">
+        当前特权：投注折扣 {{ (rankPrivileges.fee_discount||0)*100 }}% ，幸运加成 {{ (rankPrivileges.extra_lucky_chance||0)*100 }}%
+      </div>
+    </el-card>
+
+<!-- 替换为这段代码 -->
+    <!-- 玩法规则弹窗 -->
+    <el-dialog
+      v-model="showRulesDialog"
+      title="📘 幸运密码玩法规则"
+      width="750px"
+      class="rules-dialog"
+      :center="false"
+      :append-to-body="true"
+    >
+      <div class="rules-content">
+        <div class="rules-section">
+          <h4>🎯 基本规则</h4>
+          <ul class="rules-list">
+            <li><strong>密码组成：</strong>密码由数字、字母和符号组成，不同模式位数不同，需严格按模式限制选择。</li>
+            <li><strong>模式选择：</strong>
+              <ul class="sub-rules-list">
+                <li>简单模式(Easy): 5位密码，投注 10$</li>
+                <li>标准模式(Standard): 6位密码，投注 20$</li>
+                <li>地狱模式(Hell): 8位密码，投注 50$ (需达到特定段位)</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rules-section">
+          <h4>🏆 中奖判定</h4>
+          <ul class="rules-list">
+            <li><strong>完全匹配：</strong>顺序完全一致为"终极大奖/特等奖/一等奖"</li>
+            <li><strong>部分匹配：</strong>按匹配位数与位置加成计算奖金</li>
+            <li><strong>符号奖励：</strong>若选中与开奖结果相同的符号，可获得符号奖励</li>
+            <li><strong>组合奖励：</strong>地狱模式支持特殊组合额外加成</li>
+          </ul>
+        </div>
+
+        <div class="rules-section">
+          <h4>🎁 道具效果</h4>
+          <ul class="rules-list">
+            <li><strong>福禄符 🍀：</strong>在仅差1位时提升命中概率</li>
+            <li><strong>加倍卡 2️⃣：</strong>中奖后奖金 ×2</li>
+            <li><strong>复活券 💊：</strong>未中奖返还50%投注金额</li>
+            <li><strong>时光倒流卡 ⏰：</strong>未中奖返还70%投注金额(投注前勾选生效)</li>
+          </ul>
+        </div>
+
+        <div class="rules-section">
+          <h4>⭐ 段位特权</h4>
+          <ul class="rules-list">
+            <li><strong>费用折扣：</strong>享受投注费用折扣，段位越高折扣越大</li>
+            <li><strong>幸运加成：</strong>在仅差1位时的额外命中概率提升，与福禄符叠加生效</li>
+            <li><strong>模式解锁：</strong>达到指定段位解锁高级模式</li>
+          </ul>
+          <div class="current-privilege" v-if="rankPrivileges">
+            <el-tag type="success" size="small">当前特权</el-tag>
+            <span>投注折扣 {{ (rankPrivileges.fee_discount||0)*100 }}%，幸运加成 {{ (rankPrivileges.extra_lucky_chance||0)*100 }}%</span>
+          </div>
+        </div>
+
+        <div class="rules-section">
+          <h4>💰 奖池分配</h4>
+          <ul class="rules-list">
+            <li>每期投注计入对应模式的奖池</li>
+            <li>开奖后自动结算，按中奖等级分配奖金</li>
+            <li>未派发部分滚入下一期或累积池（视模式而定）</li>
+          </ul>
+        </div>
+      </div>
+    </el-dialog>

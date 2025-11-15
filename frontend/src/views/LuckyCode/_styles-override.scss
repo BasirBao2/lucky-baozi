@@ -1,0 +1,290 @@
+// 幸运密码彩票 - 统一风格优化
+// 与Dashboard保持一致的视觉风格
+
+// 全局变量（暗金主题）
+// 主色采用暗金渐变，参考 iOS 深色风格的对比与层次
+$primary-color: #D4AF37; // 金色（亮）
+$secondary-color: #7A5D24; // 金色（暗）
+$glass-bg: rgba(28, 28, 30, 0.55); // iOS 深色毛玻璃背景
+$glass-blur: blur(20px);
+$shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+$border-radius: 16px;
+$transition: all 0.3s ease;
+
+// 渐变背景
+@mixin gradient-text {
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@mixin glass-card {
+  background: $glass-bg;
+  backdrop-filter: $glass-blur;
+  border-radius: $border-radius;
+  box-shadow: $shadow;
+}
+
+// 通用页面背景骨架
+@mixin lucky-page-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 28px 0 60px;
+  color: #f5f5f7;
+  overflow-x: hidden;
+
+  // 背景层（固定在视口）
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('@/assets/wallpaper-04.jpg') center center / cover no-repeat;
+    background-size: cover;
+    pointer-events: none;
+    z-index: -2;
+  }
+
+  // 遮罩层（固定在视口）
+  &::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(10, 15, 25, 0.72) 0%,
+      rgba(18, 26, 38, 0.72) 40%,
+      rgba(12, 18, 30, 0.78) 70%,
+      rgba(8, 12, 22, 0.85) 100%
+    );
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+    max-width: 1600px; // 宽屏最大宽度限制
+    margin: 0 auto 24px;
+    padding: 0 24px; // 统一内边距
+    
+    @media (max-width: 768px) {
+      padding: 0 12px; // 移动端减小内边距
+    }
+  }
+}
+
+// 通用卡片标题
+@mixin section-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #f5edd8;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+// 统一徽章样式
+@mixin pill-badge($bg, $color: #1f1505) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: $color;
+  background: $bg;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+// 覆盖所有el-card样式
+:deep(.el-card) {
+  @include glass-card;
+  border: none !important;
+  
+  .el-card__header {
+    border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    padding: 20px 24px;
+    background: transparent;
+    
+    .card-header {
+      font-size: 20px;
+      font-weight: 700;
+      color: #303133;
+    }
+  }
+  
+  .el-card__body {
+    padding: 24px;
+    background: transparent;
+  }
+}
+
+// 卡片自身也要是毛玻璃效果
+.el-card {
+  @include glass-card;
+  border: none !important;
+  
+  .el-card__header {
+    border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    padding: 20px 24px;
+    background: transparent;
+  }
+  
+  .el-card__body {
+    padding: 24px;
+    background: transparent;
+  }
+}
+
+// 按钮样式优化
+:deep(.el-button--primary) {
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  border: none;
+  font-weight: 600;
+  transition: $transition;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
+  }
+}
+
+// 标签样式（暗金毛玻璃）
+:deep(.el-tag) {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 4px 12px;
+  backdrop-filter: blur(8px);
+  background: rgba(28, 28, 30, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  color: #e8e8ed;
+}
+
+// 输入框/选择器（iOS 深色毛玻璃）
+:deep(.el-input__wrapper) {
+  border-radius: 12px;
+  background: rgba(28, 28, 30, 0.85) !important;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  color: #e9e9ed;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: $transition;
+
+  &:hover, &:focus-within {
+    border-color: rgba(212, 175, 55, 0.35);
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18), 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .el-input__inner {
+    color: #f2f2f7 !important;
+    &::placeholder {
+      color: rgba(242, 242, 247, 0.5) !important;
+    }
+  }
+
+  .el-input__suffix, .el-input__prefix, .el-input__icon {
+    color: #d2d2d7;
+
+    .el-icon {
+      color: #d4af37 !important;
+    }
+  }
+}
+
+// Select 下拉面板（毛玻璃 + 暗金边）
+:deep(.el-select__popper) {
+  .el-select-dropdown {
+    background: rgba(28, 28, 30, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 12px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(212, 175, 55, 0.12);
+    padding: 6px 0;
+  }
+
+  .el-select-dropdown__item {
+    color: #e5e5ea;
+    transition: $transition;
+    border-radius: 8px;
+    margin: 2px 6px;
+
+    &.selected {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(122, 93, 36, 0.14));
+      color: #fff;
+    }
+
+    &:hover {
+      background: rgba(212, 175, 55, 0.12);
+      color: #fff;
+    }
+  }
+
+  .el-popper__arrow::before {
+    background: rgba(28, 28, 30, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+  }
+}
+
+// 滑块样式（轨道 + 把手）
+:deep(.el-slider__runway) {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+:deep(.el-slider__bar) {
+  background: linear-gradient(90deg, $primary-color 0%, $secondary-color 100%);
+}
+
+:deep(.el-slider__button) {
+  border-color: $primary-color;
+  background: rgba(28, 28, 30, 0.9);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.22);
+}
+
+// Radio 样式
+:deep(.el-radio.is-checked .el-radio__inner) {
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  border-color: $primary-color;
+}
+
+// 表格样式
+:deep(.el-table) {
+  background: transparent;
+  
+  th, td {
+    background: transparent !important;
+  }
+  
+  tr:hover > td {
+    background: rgba(212, 175, 55, 0.06) !important;
+  }
+
+  .el-table__inner-wrapper,
+  .el-table__body-wrapper,
+  .el-table__header-wrapper,
+  .el-table__empty-block {
+    background: transparent !important;
+  }
+
+  .el-table__inner-wrapper::before {
+    background: transparent !important;
+  }
+}
+
+:deep(.el-loading-mask) {
+  background-color: rgba(10, 12, 20, 0.78) !important;
+  backdrop-filter: blur(12px);
+}
+
+:deep(.el-table__empty-text) {
+  color: rgba(240, 240, 248, 0.7);
+}
