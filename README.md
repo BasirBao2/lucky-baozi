@@ -1,10 +1,10 @@
-# Lucky DoneHub 🎰
+# lucky-baozi 🎰
 
 一个集成了签到、抽奖、幸运密码、成就系统、积分商城等多功能的综合性游戏化平台，基于 FastAPI + Vue 3 构建。
 
 ## 📋 项目简介
 
-Lucky DoneHub 是一个功能丰富的游戏化积分管理平台，集成了以下核心功能：
+Lucky baozi 是一个功能丰富的游戏化积分管理平台，集成了以下核心功能：
 
 - 🎯 **签到系统**：每日签到获取奖励
 - 🎲 **抽奖系统**：多种奖励等级的抽奖机制
@@ -510,8 +510,8 @@ WantedBy=multi-user.target
 
 ## 📞 联系方式
 
-- 项目地址：[https://github.com/yourusername/lucky-donehub](https://github.com/yourusername/lucky-donehub)
-- 问题反馈：[Issues](https://github.com/yourusername/lucky-donehub/issues)
+- 项目地址：[https://github.com/BasirBao2/lucky-baozi](https://github.com/BasirBao2/lucky-baozi)
+- 问题反馈：[Issues](https://github.com/BasirBao2/lucky-baozi/issues)
 
 ## 🙏 致谢
 
